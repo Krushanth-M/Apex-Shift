@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Shift: Construction Day-Work Exchange</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706', // Primary Brand Color
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        },
+                        dark: { 
+                            850: '#152033',
+                            900: '#0f172a'
+                        } 
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
+                        'card': '0 0 0 1px rgba(226, 232, 240, 0.6), 0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 0 0 1px rgba(217, 119, 6, 0.4), 0 10px 15px -3px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 20px rgba(245, 158, 11, 0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-font-smoothing: antialiased; 
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(251, 191, 36, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        .sidebar-sticky { position: sticky; top: 6.5rem; }
+        
+        /* Modern Utilities */
+        .glass-nav { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+        
+        .nav-item { 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            position: relative; 
+        }
+        .nav-item.active { 
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            color: #b45309; 
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.05), 0 0 0 1px rgba(251, 191, 36, 0.2);
+        }
+        .nav-item:hover:not(.active) { 
+            background: #f1f5f9; 
+            color: #1e293b; 
+        }
+
+        /* Improved Card Typography */
+        h1, h2, h3, h4, h5, h6 { letter-spacing: -0.025em; }
+    </style>
+</head>
+<body class="text-slate-900 pb-24 md:pb-0">
+
+    <!-- Navbar -->
+    <nav class="glass-nav sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 md:px-6">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3.5 cursor-pointer group" onclick="app.switchTab('find_work')">
+                    <div class="bg-slate-900 text-white p-2.5 rounded-xl shadow-glow group-hover:scale-105 transition-transform duration-300 border border-slate-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m20 2-5 5"/><path d="m4 2 5 5"/></svg>
+                    </div>
+                    <div class="flex flex-col justify-center">
+                        <span class="text-xl font-extrabold tracking-tight leading-none text-slate-900">Apex <span class="text-brand-600">Shift</span></span>
+                        <span class="text-[10px] text-slate-500 font-bold tracking-widest uppercase mt-0.5">India</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Role Switcher -->
+                <div class="hidden md:flex items-center bg-slate-100/80 rounded-full p-1.5 border border-slate-200">
+                   <button onclick="app.setRole('laborer')" id="btn-role-laborer" class="px-6 py-2 rounded-full text-sm font-bold transition-all duration-300 shadow-sm bg-white text-slate-900 ring-1 ring-slate-200">Laborer</button>
+                   <button onclick="app.setRole('contractor')" id="btn-role-contractor" class="px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 text-slate-500 hover:text-slate-900">Contractor</button>
+                </div>
+
+                <!-- User Profile -->
+                <div class="hidden md:flex items-center gap-4">
+                   <div class="flex items-center gap-4 pl-6 border-l border-slate-200">
+                      <div class="text-right hidden lg:block">
+                        <div class="text-sm font-bold text-slate-900" id="user-name">Arjun Mehta</div>
+                        <div class="text-xs text-slate-500 font-medium" id="user-role-label">Skilled Worker</div>
+                      </div>
+                      <div class="w-11 h-11 rounded-full p-0.5 ring-2 ring-slate-100 cursor-pointer hover:ring-brand-400 transition-all">
+                          <img src="https://ui-avatars.com/api/?name=Arjun+Mehta&background=0f172a&color=fff" alt="User" class="w-full h-full rounded-full object-cover">
+                       </div>
+                   </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors" onclick="toggleMobileMenu()">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Role Switcher -->
+    <div class="md:hidden bg-white border-b border-slate-200 p-4 sticky top-[5rem] z-40 transition-all duration-300 shadow-sm" id="mobile-menu">
+        <div class="flex bg-slate-100 rounded-xl p-1.5">
+           <button onclick="app.setRole('laborer')" id="mob-btn-laborer" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all shadow-sm bg-white text-slate-900">Worker</button>
+           <button onclick="app.setRole('contractor')" id="mob-btn-contractor" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-500">Contractor</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-6 py-10">
+        <!-- Header Section -->
+        <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 animate-fade-in">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight" id="page-title">Find Your Next Shift</h1>
+                <p class="text-slate-500 mt-2 max-w-2xl text-lg font-medium leading-relaxed" id="page-subtitle">Update skills, set availability, and get hired instantly.</p>
+            </div>
+            
+            <!-- Availability Widget -->
+            <div id="availability-widget" class="hidden md:block">
+                 <div class="group cursor-pointer flex items-center gap-3 pl-4 pr-5 py-2.5 rounded-full border border-emerald-200 bg-emerald-50/50 shadow-sm hover:shadow-md transition-all">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                    <span class="font-bold text-sm text-emerald-800 group-hover:text-emerald-900 transition-colors">Available Now</span>
+                 </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Sidebar Navigation -->
+            <div class="lg:col-span-3 space-y-6 sidebar-sticky animate-fade-in" style="animation-delay: 0.1s;">
+                <nav class="space-y-1.5" id="sidebar-nav">
+                    <!-- Nav items injected by JS -->
+                </nav>
+
+                <!-- Status Card Mobile -->
+                <div id="mobile-status-card" class="md:hidden p-4 rounded-2xl border border-emerald-100 bg-emerald-50/30 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></div>
+                        <span class="font-bold text-sm text-emerald-900">Status: Active</span>
+                    </div>
+                    <p class="text-xs text-emerald-700 font-medium">You are visible to contractors nearby.</p>
+                </div>
+
+                <!-- Pro Card -->
+                <div class="relative overflow-hidden rounded-3xl text-white shadow-xl group cursor-pointer transition-transform hover:scale-[1.02] duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800"></div>
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    
+                    <div class="relative p-6">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="p-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/10">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-400 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-widest bg-brand-500 text-slate-900 px-2.5 py-1 rounded-md">Pro</span>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg mb-1">Apex Pro Plan</div>
+                            <div class="text-sm text-slate-300 leading-snug mb-5 font-medium">Get priority listing and 0% fees on your first 5 gigs.</div>
+                            <button class="w-full py-3 rounded-xl bg-white text-slate-900 font-bold text-sm shadow-lg hover:bg-brand-50 transition-all active:scale-95">Upgrade Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Links -->
+                <div class="hidden lg:block pt-6 text-xs text-slate-400 px-2">
+                    <div class="flex flex-wrap gap-x-4 gap-y-2 mb-3 font-medium">
+                        <a href="#" class="hover:text-brand-600 transition-colors">Privacy</a>
+                        <a href="#" class="hover:text-brand-600 transition-colors">Terms</a>
+                        <a href="#" class="hover:text-brand-600 transition-colors">Support</a>
+                    </div>
+                    <p class="font-medium text-slate-300">© 2024 Apex Shift India.</p>
+                </div>
+            </div>
+
+            <!-- Main Content Container -->
+            <div class="lg:col-span-9 min-h-[600px] animate-fade-in" style="animation-delay: 0.2s;" id="main-content">
+                <!-- Dynamic Content Injected Here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-24 opacity-0 transition-all duration-500 cubic-bezier(0.175, 0.885, 0.32, 1.275) z-50">
+        <div class="bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border border-slate-700 min-w-[340px]">
+            <div class="bg-emerald-500 rounded-full p-2 shrink-0 shadow-lg shadow-emerald-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="flex-1">
+                <div class="font-bold text-sm tracking-wide">Success</div>
+                <div class="text-sm text-slate-300 font-medium" id="toast-message">Operation successful</div>
+            </div>
+            <button onclick="app.hideToast()" class="ml-auto text-slate-400 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Icons (SVG Strings) ---
+        const icons = {
+            search: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+            user: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+            calendar: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+            rupee: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="M11.5 21L6 13h3c6.63 0 6.63-10 0-10h-3"/></svg>`,
+            plus: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+            briefcase: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+            clock: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+            chevronRight: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+            mapPin: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+            star: `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            checkCircle: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+            shield: `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+            filter: `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+            alert: `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+        };
+
+        // --- Data ---
+        const initialJobs = [
+            { id: 1, title: "False Ceiling & Drywall - 2 Days", contractor: "Prestige Projects", location: "Koramangala, Bangalore", rate: 350, rateType: "hr", date: "2023-11-15", skills: ["Drywall", "False Ceiling"], description: "Need 2 experienced workers for gypsum board false ceiling installation in a commercial office.", posted: "2h ago", urgent: true, applied: false },
+            { id: 2, title: "Site Cleanup / Debris Removal", contractor: "Lodha Group", location: "Andheri West, Mumbai", rate: 250, rateType: "hr", date: "2023-11-16", skills: ["Demolition", "Site Cleanup"], description: "Clearing out construction debris from a renovated apartment complex. Lunch provided.", posted: "5h ago", urgent: false, applied: false },
+            { id: 3, title: "Carpentry & Furniture Crew", contractor: "DLF Services", location: "Cyber City, Gurgaon", rate: 450, rateType: "hr", date: "2023-11-18", skills: ["Carpentry", "Woodwork"], description: "Urgent requirement for skilled carpenters for modular furniture assembly.", posted: "1d ago", urgent: false, applied: false }
+        ];
+
+        const initialWorkers = [
+            { id: 101, name: "Rajesh Kumar", role: "Skilled Laborer", rate: 300, skills: ["Carpentry", "Drywall"], certs: ["NSDC Certified"], rating: 4.8, reviews: 24, available: true, location: "Bangalore Urban", verified: true },
+            { id: 102, name: "Priya Singh", role: "General Labor", rate: 200, skills: ["Painting", "Cleanup"], certs: ["Safety L1"], rating: 4.9, reviews: 12, available: true, location: "Navi Mumbai", verified: true },
+            { id: 103, name: "Amit Verma", role: "Electrician", rate: 350, skills: ["Electrical", "Wiring"], certs: ["ITI Certified"], rating: 4.5, reviews: 8, available: false, location: "Noida Sector 18", verified: false }
+        ];
+
+        const initialShifts = [
+            { id: 501, jobTitle: "Koramangala Renovation", contractor: "Prestige Projects", location: "80 Feet Rd, Bangalore", date: "Today", status: "scheduled", startTime: "09:00 AM", endTime: "06:00 PM", rate: 350, estimatedPay: 3150, foreman: "Suresh Reddy" },
+            { id: 502, jobTitle: "Andheri Paint Job", contractor: "Asian Paints Service", location: "Link Road, Mumbai", date: "Tomorrow", status: "scheduled", startTime: "08:00 AM", endTime: "05:00 PM", rate: 300, estimatedPay: 2700, foreman: "Anil Kapoor" }
+        ];
+
+        const initialTimesheets = [
+            { id: 901, worker: "Arjun Mehta", job: "Koramangala Renovation", date: "Today", status: "working", checkIn: "08:55 AM", checkOut: null, hours: null },
+            { id: 902, worker: "Vijay Kumar", job: "Koramangala Renovation", date: "Today", status: "scheduled", checkIn: null, checkOut: null, hours: null },
+            { id: 903, worker: "Lakshmi Narayan", job: "Warehouse Demolition", date: "Yesterday", status: "pending", checkIn: "09:00 AM", checkOut: "06:00 PM", hours: 9 }
+        ];
+
+        // --- Logic Class ---
+        class ApexShiftApp {
+            constructor() {
+                this.state = {
+                    role: 'laborer', // 'laborer' or 'contractor'
+                    tab: 'find_work',
+                    jobs: initialJobs,
+                    workers: initialWorkers,
+                    shifts: initialShifts,
+                    timesheets: initialTimesheets,
+                    timerInterval: null
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.renderNavigation();
+                this.renderContent();
+                this.updateUIForRole();
+            }
+
+            // --- State Management ---
+            setRole(role) {
+                this.state.role = role;
+                this.state.tab = role === 'laborer' ? 'find_work' : 'post_job';
+                this.updateUIForRole();
+                this.renderNavigation();
+                this.renderContent();
+                this.showToast(`Switched to ${role === 'laborer' ? 'Laborer' : 'Contractor'} View`);
+            }
+
+            switchTab(tabId) {
+                this.state.tab = tabId;
+                this.renderNavigation();
+                this.renderContent();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // --- Rendering Core ---
+            updateUIForRole() {
+                // Headers
+                const title = document.getElementById('page-title');
+                const subtitle = document.getElementById('page-subtitle');
+                const userName = document.getElementById('user-name');
+                const userRole = document.getElementById('user-role-label');
+                const availWidget = document.getElementById('availability-widget');
+
+                // Buttons styles
+                const laborBtns = document.querySelectorAll('#btn-role-laborer, #mob-btn-laborer');
+                const contrBtns = document.querySelectorAll('#btn-role-contractor, #mob-btn-contractor');
+
+                if (this.state.role === 'laborer') {
+                    title.textContent = "Find Your Next Shift";
+                    subtitle.textContent = "Update your skills, toggle your availability, and pick up local day-gigs instantly.";
+                    userName.textContent = "Arjun Mehta";
+                    userRole.textContent = "Skilled Worker";
+                    availWidget.classList.remove('hidden');
+                    
+                    laborBtns.forEach(b => { 
+                        b.className = "bg-amber-500 text-slate-900 shadow-glow px-6 py-2 rounded-full text-sm font-bold transition-all duration-300 transform active:scale-95";
+                    });
+                    contrBtns.forEach(b => { 
+                        b.className = "text-slate-400 hover:text-white px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300";
+                    });
+                } else {
+                    title.textContent = "Project Dashboard";
+                    subtitle.textContent = "Manage your job listings and scout for verified talent ready to deploy.";
+                    userName.textContent = "Oberoi Constructions";
+                    userRole.textContent = "Contractor Admin";
+                    availWidget.classList.add('hidden');
+
+                    contrBtns.forEach(b => { 
+                        b.className = "bg-amber-500 text-slate-900 shadow-glow px-6 py-2 rounded-full text-sm font-bold transition-all duration-300 transform active:scale-95";
+                    });
+                    laborBtns.forEach(b => { 
+                        b.className = "text-slate-400 hover:text-white px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300";
+                    });
+                }
+            }
+
+            renderNavigation() {
+                const navContainer = document.getElementById('sidebar-nav');
+                navContainer.innerHTML = '';
+
+                const laborerItems = [
+                    { id: 'find_work', label: 'Find Work', icon: 'search' },
+                    { id: 'profile', label: 'My Profile', icon: 'user' },
+                    { id: 'schedule', label: 'Schedule', icon: 'calendar' },
+                    { id: 'earnings', label: 'Earnings', icon: 'rupee' }
+                ];
+
+                const contractorItems = [
+                    { id: 'post_job', label: 'Post a Job', icon: 'plus' },
+                    { id: 'search_workers', label: 'Find Workers', icon: 'search' },
+                    { id: 'active_gigs', label: 'Active Gigs', icon: 'briefcase' },
+                    { id: 'timesheets', label: 'Timesheets', icon: 'clock' }
+                ];
+
+                const items = this.state.role === 'laborer' ? laborerItems : contractorItems;
+
+                items.forEach(item => {
+                    const isActive = this.state.tab === item.id;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => this.switchTab(item.id);
+                    btn.className = `w-full text-left px-5 py-4 rounded-xl font-medium flex items-center justify-between group nav-item ${isActive ? 'active shadow-soft' : 'text-slate-500'}`;
+                    
+                    btn.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <span class="transition-colors ${isActive ? 'text-brand-700' : 'text-slate-400 group-hover:text-slate-600'}">${icons[item.icon]}</span>
+                            ${item.label}
+                        </div>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-300 transform translate-x-[-10px] group-hover:translate-x-0 duration-300">
+                            ${icons.chevronRight}
+                        </span>
+                    `;
+                    navContainer.appendChild(btn);
+                });
+            }
+
+            renderContent() {
+                const container = document.getElementById('main-content');
+                container.innerHTML = '';
+
+                switch(this.state.tab) {
+                    case 'find_work': this.renderJobFeed(container); break;
+                    case 'schedule': this.renderSchedule(container); break;
+                    case 'search_workers': this.renderWorkerSearch(container); break;
+                    case 'timesheets': this.renderTimesheets(container); break;
+                    case 'post_job': this.renderPostJob(container); break;
+                    case 'profile': this.renderProfile(container); break;
+                    default: this.renderPlaceholder(container);
+                }
+            }
+
+            // --- Component Renderers ---
+
+            renderJobFeed(container) {
+                // Header
+                const header = document.createElement('div');
+                header.className = "flex items-center justify-between mb-6";
+                header.innerHTML = `
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Available Gigs</h2>
+                        <p class="text-sm text-slate-500 mt-0.5 font-medium">Showing ${this.state.jobs.length} high-match opportunities.</p>
+                    </div>
+                    <button class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95">${icons.filter} Filters</button>
+                `;
+                container.appendChild(header);
+
+                // List
+                this.state.jobs.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-3xl p-6 mb-5 shadow-card hover:shadow-card-hover transition-all duration-300 group cursor-pointer relative overflow-hidden";
+                    card.innerHTML = `
+                        ${job.urgent ? '<div class="absolute top-0 right-0 bg-rose-50 text-rose-600 text-[10px] font-bold px-4 py-1.5 rounded-bl-2xl border-l border-b border-rose-100 uppercase tracking-wider flex items-center gap-1">Urgent Fill</div>' : ''}
+                        
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="pr-12">
+                                        <div class="flex items-center gap-2 mb-2 text-xs font-bold text-slate-400 uppercase tracking-wide">
+                                            <span class="text-brand-600">${job.contractor}</span>
+                                            <span>•</span>
+                                            <span>${job.posted}</span>
+                                        </div>
+                                        <h3 class="text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors leading-tight">${job.title}</h3>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-sm text-slate-600 mb-6 leading-relaxed line-clamp-2">${job.description}</p>
+
+                                <div class="grid grid-cols-2 gap-4 text-sm text-slate-600 mb-6">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="text-slate-400 bg-slate-50 p-1.5 rounded-lg">${icons.mapPin}</div>
+                                        <span class="font-bold truncate text-slate-700">${job.location}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="text-slate-400 bg-slate-50 p-1.5 rounded-lg">${icons.calendar}</div>
+                                        <span class="font-bold text-slate-700">${job.date}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    ${job.skills.map(s => `<span class="px-3 py-1 bg-slate-50 text-slate-600 text-xs rounded-lg font-bold border border-slate-100">${s}</span>`).join('')}
+                                </div>
+                                
+                                <div class="flex items-center justify-between pt-5 border-t border-slate-50">
+                                    <div>
+                                        <div class="text-2xl font-extrabold text-slate-900">₹${job.rate}<span class="text-sm font-bold text-slate-400">/${job.rateType}</span></div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <button class="px-5 py-2.5 text-slate-600 hover:bg-slate-50 rounded-xl text-sm font-bold transition-colors">Details</button>
+                                        <button onclick="app.applyToJob(${job.id})" class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg active:scale-95 ${job.applied ? 'bg-emerald-600 text-white shadow-emerald-200' : 'bg-slate-900 text-white hover:bg-slate-800 shadow-slate-200'}" ${job.applied ? 'disabled' : ''}>
+                                            ${job.applied ? 'Applied' : 'Apply Now'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            renderSchedule(container) {
+                // Find active shift
+                const activeShift = this.state.shifts.find(s => s.status === 'working');
+                
+                if (activeShift) {
+                    const shiftCard = document.createElement('div');
+                    shiftCard.className = "relative overflow-hidden bg-slate-900 rounded-3xl shadow-xl p-8 mb-10 animate-fade-in";
+                    shiftCard.innerHTML = `
+                        <!-- Ambient Glow -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-600/30 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+                        <div class="absolute bottom-0 left-0 w-64 h-64 bg-emerald-600/20 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
+
+                        <div class="relative z-10 text-white">
+                              <div class="flex flex-col md:flex-row justify-between md:items-start gap-6 mb-8">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <div class="relative flex h-3 w-3">
+                                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                        </div>
+                                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Active Shift</span>
+                                    </div>
+                                    <h2 class="text-3xl font-bold tracking-tight mb-2">${activeShift.jobTitle}</h2>
+                                    <p class="text-slate-400 flex items-center gap-2 text-sm font-medium">
+                                        <span class="bg-white/10 p-1 rounded-full">${icons.mapPin}</span> ${activeShift.location}
+                                    </p>
+                                </div>
+                                <div class="text-left md:text-right bg-white/10 p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
+                                    <div class="text-5xl font-mono font-bold tracking-tight text-white tabular-nums" id="live-timer">00:00:00</div>
+                                    <p class="text-[10px] text-slate-400 uppercase font-bold mt-1 tracking-wider text-right">Elapsed Time</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                 <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                                    <div class="text-xs text-slate-400 font-bold uppercase mb-1">Rate</div>
+                                    <div class="text-xl font-bold">₹${activeShift.rate}/hr</div>
+                                 </div>
+                                 <div class="bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/20">
+                                    <div class="text-xs text-emerald-300 font-bold uppercase mb-1">Earned</div>
+                                    <div class="text-xl font-bold text-emerald-400">~₹1400</div>
+                                 </div>
+                                 <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                                    <div class="text-xs text-slate-400 font-bold uppercase mb-1">Start</div>
+                                    <div class="text-xl font-bold">${activeShift.startTime}</div>
+                                 </div>
+                                 <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                                    <div class="text-xs text-slate-400 font-bold uppercase mb-1">Foreman</div>
+                                    <div class="text-xl font-bold">${activeShift.foreman}</div>
+                                 </div>
+                            </div>
+                            
+                            <button onclick="app.clockOut(${activeShift.id})" class="w-full bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold text-lg transition-all shadow-lg shadow-red-900/30 active:scale-[0.98]">
+                                End Shift & Submit Timesheet
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(shiftCard);
+                    this.startTimer();
+                } else {
+                    // Show scheduled items for Today
+                    const todayShifts = this.state.shifts.filter(s => s.status === 'scheduled' && s.date === 'Today');
+                    if(todayShifts.length > 0) {
+                        todayShifts.forEach(shift => {
+                             const card = document.createElement('div');
+                             card.className = "bg-white rounded-3xl shadow-card p-8 mb-8 border border-slate-100 relative overflow-hidden";
+                             card.innerHTML = `
+                                <div class="absolute left-0 top-0 bottom-0 w-2 bg-amber-500"></div>
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-6">
+                                    <div>
+                                        <span class="inline-block px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full mb-3 border border-amber-200">Scheduled Today</span>
+                                        <h3 class="text-2xl font-bold text-slate-900 mb-2">${shift.jobTitle}</h3>
+                                        <div class="flex items-center text-slate-500 text-sm font-medium gap-3">
+                                            <span class="bg-slate-100 p-1.5 rounded-lg text-slate-600">${icons.clock}</span> 
+                                            ${shift.startTime} - ${shift.endTime}
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 md:mt-0 bg-slate-50 px-5 py-3 rounded-2xl text-center min-w-[100px] border border-slate-100">
+                                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Est. Pay</div>
+                                        <div class="text-2xl font-extrabold text-slate-900">₹${shift.estimatedPay}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center gap-3 mb-8 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <div class="text-amber-500">${icons.mapPin}</div> 
+                                    <span class="font-medium">${shift.location}</span>
+                                </div>
+                                
+                                <button onclick="app.clockIn(${shift.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                    Arrived at Site? Start Shift
+                                </button>
+                                <p class="text-center text-xs font-medium text-slate-400 mt-4 flex items-center justify-center gap-1.5">
+                                    <span class="text-emerald-500">${icons.shield}</span> Geofence Verified
+                                </p>
+                             `;
+                             container.appendChild(card);
+                        });
+                    }
+                }
+
+                // Upcoming List
+                const listContainer = document.createElement('div');
+                listContainer.className = "bg-white rounded-3xl shadow-card border border-slate-100 p-6";
+                listContainer.innerHTML = '<h3 class="font-bold text-slate-900 text-lg mb-6 px-2">Upcoming Schedule</h3>';
+                
+                const list = document.createElement('div');
+                list.className = "space-y-4";
+
+                this.state.shifts.filter(s => s.status !== 'working' && (s.date !== 'Today' || s.status === 'completed')).forEach(shift => {
+                    const row = document.createElement('div');
+                    row.className = "group flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 cursor-pointer";
+                    row.innerHTML = `
+                        <div class="flex items-center gap-5">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 text-slate-400 group-hover:bg-white group-hover:text-brand-500 group-hover:shadow-sm transition-all">${icons.calendar}</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors">${shift.jobTitle}</h4>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-sm text-slate-500 font-medium">${shift.date} • ${shift.startTime}</span>
+                                    ${shift.status === 'approved' ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] rounded-full font-bold border border-emerald-200">Paid</span>' : ''}
+                                    ${shift.status === 'completed' ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] rounded-full font-bold border border-amber-200">Pending</span>' : ''}
+                                    ${shift.status === 'scheduled' ? '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] rounded-full font-bold border border-slate-200">Upcoming</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 font-bold text-slate-900 text-right">
+                            ₹${shift.rate}<span class="text-xs text-slate-400 font-normal">/hr</span>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+                
+                listContainer.appendChild(list);
+                container.appendChild(listContainer);
+            }
+
+            renderTimesheets(container) {
+                const activeWorkers = this.state.timesheets.filter(t => t.status === 'working');
+                const pending = this.state.timesheets.filter(t => t.status === 'pending');
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-card border border-slate-100 overflow-hidden mb-10">
+                        <div class="border-b border-slate-100 p-6 flex justify-between items-center bg-slate-50/50">
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-3">
+                                Live Site Status
+                                <span class="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow-lg shadow-emerald-500/30 animate-pulse">${activeWorkers.length} Active</span>
+                            </h2>
+                            <button class="text-xs font-bold text-brand-600 hover:text-brand-700">View Map</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-white text-slate-400 font-bold text-xs tracking-wider border-b border-slate-50">
+                                    <tr><th class="px-6 py-4">Worker</th><th class="px-6 py-4">Site</th><th class="px-6 py-4">Check-In</th><th class="px-6 py-4">Status</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    ${this.state.timesheets.filter(t => t.date === 'Today').map(t => `
+                                        <tr class="hover:bg-slate-50/80 transition-colors">
+                                            <td class="px-6 py-4 font-bold text-slate-900 flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-100 to-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold shadow-sm border border-indigo-100">${t.worker.charAt(0)}</div>
+                                                ${t.worker}
+                                            </td>
+                                            <td class="px-6 py-4 text-slate-600 font-medium">${t.job}</td>
+                                            <td class="px-6 py-4 text-slate-600 font-mono text-xs bg-slate-50 rounded-lg w-fit mx-6 px-2 py-1">${t.checkIn || '--:--'}</td>
+                                            <td class="px-6 py-4">
+                                                ${t.status === 'working' ? 
+                                                `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span> On Site</span>` : 
+                                                `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">Scheduled</span>`}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-card border border-slate-100 overflow-hidden">
+                        <div class="border-b border-slate-100 p-6">
+                            <h2 class="text-lg font-bold text-slate-900">Pending Approvals</h2>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            ${pending.length === 0 ? '<div class="text-center py-10 text-slate-400 font-medium">No pending approvals.</div>' : pending.map(t => `
+                                <div class="flex flex-col lg:flex-row items-center justify-between p-5 bg-slate-50/50 rounded-2xl border border-slate-100 hover:border-brand-200 transition-colors group">
+                                    <div class="flex items-center gap-4 w-full lg:w-auto mb-4 lg:mb-0">
+                                        <div class="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center font-bold text-slate-600 shadow-sm text-lg">${t.worker.charAt(0)}</div>
+                                        <div><h4 class="font-bold text-slate-900 text-lg group-hover:text-brand-600 transition-colors">${t.worker}</h4><p class="text-xs text-slate-500 font-medium mt-0.5">${t.job}</p></div>
+                                    </div>
+                                    <div class="flex items-center gap-8 w-full lg:w-auto justify-between lg:justify-end bg-white lg:bg-transparent p-4 lg:p-0 rounded-xl border border-slate-100 lg:border-none">
+                                        <div class="text-center"><div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Hours</div><div class="font-bold text-slate-900 text-xl">${t.hours}h</div></div>
+                                        <div class="text-center"><div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Total</div><div class="font-bold text-emerald-600 text-xl">₹${t.hours * 250}</div></div>
+                                        <button onclick="app.approveTimesheet(${t.id})" class="bg-emerald-600 text-white text-xs px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 shadow-lg shadow-emerald-200 active:scale-95 transition-all">Approve</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderWorkerSearch(container) {
+                // Header
+                const searchBar = document.createElement('div');
+                searchBar.className = "relative mb-8";
+                searchBar.innerHTML = `
+                    <div class="absolute left-5 top-4 text-slate-400 pointer-events-none">${icons.search}</div>
+                    <input type="text" placeholder="Search by skill, name, or location..." class="w-full pl-14 pr-6 py-4 rounded-2xl border border-slate-200 shadow-sm focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all text-slate-700 font-medium bg-white placeholder:text-slate-400">
+                `;
+                container.appendChild(searchBar);
+
+                this.state.workers.forEach(worker => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-3xl shadow-card border border-slate-100 p-6 mb-5 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1";
+                    card.innerHTML = `
+                        <div class="flex flex-col md:flex-row gap-6 items-start">
+                            <div class="relative shrink-0">
+                                <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-white rounded-2xl flex items-center justify-center text-slate-400 font-bold text-2xl border border-slate-200 shadow-inner">${worker.name.charAt(0)}</div>
+                                ${worker.verified ? `<div class="absolute -bottom-2 -right-2 bg-blue-500 rounded-full p-1 text-white shadow-md border-2 border-white" title="Verified Pro"><svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>` : ''}
+                            </div>
+                            <div class="flex-1 w-full">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between mb-3">
+                                    <div>
+                                        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                            ${worker.name}
+                                            ${worker.available ? '<span class="flex h-2.5 w-2.5 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span></span>' : ''}
+                                        </h3>
+                                        <p class="text-sm text-slate-500 font-medium mt-1">${worker.role} • ${worker.location}</p>
+                                    </div>
+                                    <div class="text-left md:text-right mt-3 md:mt-0 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100 inline-block md:block">
+                                        <div class="font-extrabold text-slate-900 text-xl leading-tight">₹${worker.rate}</div>
+                                        <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Per Hour</div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    ${worker.skills.map(s => `<span class="px-3 py-1 bg-white text-slate-600 text-xs rounded-lg border border-slate-200 font-medium shadow-sm">${s}</span>`).join('')}
+                                </div>
+                                <div class="flex items-center justify-between pt-4 border-t border-slate-50 mt-2">
+                                    <div class="flex gap-3">
+                                        ${worker.certs.slice(0, 2).map(c => `<span class="text-xs flex items-center text-slate-500 font-medium bg-slate-50 px-2 py-1 rounded-md border border-slate-100">${icons.shield} <span class="ml-1.5">${c}</span></span>`).join('')}
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <div class="flex items-center text-sm font-bold text-amber-500 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100">${icons.star} <span class="ml-1.5 text-slate-700">${worker.rating}</span> <span class="text-slate-400 font-normal ml-1">(${worker.reviews})</span></div>
+                                        <button class="px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200">View Profile</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            renderPostJob(container) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-card border border-slate-100 p-8 animate-fade-in max-w-2xl mx-auto">
+                        <div class="border-b border-slate-100 pb-6 mb-8">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                                <span class="bg-brand-100 text-brand-600 p-2 rounded-xl">${icons.plus}</span>
+                                Post a New Gig
+                            </h2>
+                            <p class="text-slate-500 text-sm mt-2 font-medium">Broadcast a job to thousands of verified local workers instantly.</p>
+                        </div>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Job Title</label>
+                                <input type="text" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all font-medium" placeholder="e.g. Drywall Hanger Need Tomorrow">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Location</label>
+                                    <input type="text" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all font-medium" placeholder="City or Zip">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Date Needed</label>
+                                    <input type="date" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all font-medium text-slate-600">
+                                </div>
+                            </div>
+                            <div class="pt-4">
+                                <button onclick="app.showToast('Job Posted Successfully!')" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold shadow-xl shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-[0.98] text-lg">Publish Job Listing</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderProfile(container) {
+                container.innerHTML = `
+                    <div class="space-y-8 animate-fade-in max-w-3xl">
+                        <div class="bg-white rounded-3xl shadow-card border border-slate-100 p-8">
+                            <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                                <span class="bg-slate-100 text-slate-500 p-2 rounded-xl">${icons.user}</span> Basic Information
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name</label>
+                                    <input type="text" value="Arjun Mehta" class="w-full px-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all font-bold text-slate-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Hourly Rate (₹)</label>
+                                    <input type="number" value="280" class="w-full px-4 py-3 bg-slate-50 border-transparent rounded-xl focus:bg-white focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition-all font-bold text-slate-700">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3xl shadow-card border border-slate-100 p-8">
+                            <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                                <span class="bg-slate-100 text-slate-500 p-2 rounded-xl">${icons.briefcase}</span> Skills
+                            </h2>
+                            <div class="flex flex-wrap gap-3 mt-6">
+                                ${['Carpentry', 'Drywall', 'Demolition', 'Painting'].map(s => `
+                                    <button class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-50 text-slate-600 hover:bg-white hover:shadow-md hover:text-brand-600 border border-transparent hover:border-slate-100 transition-all">${s}</button>
+                                `).join('')}
+                                <button class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-400 border-2 border-dashed border-slate-200 hover:border-brand-400 hover:text-brand-500 transition-all">+ Add Skill</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button onclick="app.showToast('Profile Saved!')" class="bg-brand-500 text-white px-8 py-3.5 rounded-xl font-bold shadow-lg shadow-brand-500/30 hover:bg-brand-600 transition-all active:scale-95">Save Changes</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderPlaceholder(container) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-96 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
+                        <div class="bg-white p-6 rounded-full mb-4 shadow-sm text-slate-300 border border-slate-100">${icons.briefcase}</div>
+                        <h3 class="text-slate-900 font-bold text-lg mb-1">Coming Soon</h3>
+                        <p class="text-slate-400 text-sm">This feature is currently under development.</p>
+                    </div>
+                `;
+            }
+
+            // --- Actions ---
+
+            applyToJob(id) {
+                const job = this.state.jobs.find(j => j.id === id);
+                if(job) {
+                    job.applied = true;
+                    this.renderJobFeed(document.getElementById('main-content'));
+                    this.showToast('Application Sent Successfully!');
+                }
+            }
+
+            clockIn(id) {
+                const shiftIndex = this.state.shifts.findIndex(s => s.id === id);
+                if (shiftIndex > -1) {
+                    this.state.shifts[shiftIndex].status = 'working';
+                    this.renderSchedule(document.getElementById('main-content'));
+                    this.showToast('Checked In! GPS Verified.');
+                }
+            }
+
+            clockOut(id) {
+                const shiftIndex = this.state.shifts.findIndex(s => s.id === id);
+                if (shiftIndex > -1) {
+                    this.state.shifts[shiftIndex].status = 'completed';
+                    if(this.state.timerInterval) clearInterval(this.state.timerInterval);
+                    this.renderSchedule(document.getElementById('main-content'));
+                    this.showToast('Shift Ended. Timesheet Submitted.');
+                }
+            }
+
+            approveTimesheet(id) {
+                const sheetIndex = this.state.timesheets.findIndex(t => t.id === id);
+                if (sheetIndex > -1) {
+                    this.state.timesheets[sheetIndex].status = 'approved';
+                    this.renderTimesheets(document.getElementById('main-content'));
+                    this.showToast('Timesheet Approved. Payment Initiated.');
+                }
+            }
+
+            // --- Utils ---
+
+            startTimer() {
+                if(this.state.timerInterval) clearInterval(this.state.timerInterval);
+                const timerEl = document.getElementById('live-timer');
+                if(!timerEl) return;
+                
+                const start = new Date();
+                start.setHours(8, 0, 0); // Fake 8am start
+
+                this.state.timerInterval = setInterval(() => {
+                    const now = new Date();
+                    const diff = now - start;
+                    if(diff > 0) {
+                        const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
+                        const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+                        const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+                        if(timerEl) timerEl.innerText = `${h}:${m}:${s}`;
+                    }
+                }, 1000);
+            }
+
+            showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-message').textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-24');
+                setTimeout(() => this.hideToast(), 3000);
+            }
+
+            hideToast() {
+                const toast = document.getElementById('toast');
+                toast.classList.add('opacity-0', 'translate-y-24');
+            }
+        }
+
+        // Initialize App
+        const app = new ApexShiftApp();
+
+        // Mobile Menu Toggle Helper
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if(menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('block');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('block');
+            }
+        }
+    </script>
+</body>
+</html>
